@@ -3,6 +3,7 @@ from database.connection import make_session_factory
 from database.models import AuditLog, Department, User
 from authentication import approvals, login
 from authentication.permissions import ROLE_PERMISSIONS, can
+from medicine_master import page as medicine_page
 
 st.set_page_config(page_title="MedTrack", layout="wide")
 
@@ -48,6 +49,8 @@ with factory()() as s:
         pages.insert(0, "Users")
     if can(user, "view_audit"):
         pages.append("Audit Log")
+    if can(user, "manage_medicines"):
+        pages.insert(0, "Medicines & Barcodes")
     st.sidebar.write(f"**{user.username}** · {user.role.name}")
     page = st.sidebar.radio("Page", pages)
     if st.sidebar.button("Log out"):
@@ -58,7 +61,10 @@ with factory()() as s:
     departments = {d.name: d.id for d in s.query(Department)}
     names = {u.id: u.username for u in s.query(User)}
 
-    if page == "Users":
+    if page == "Medicines & Barcodes":
+        medicine_page.render(s, user, run)
+
+    elif page == "Users":
         with st.form("new_user", clear_on_submit=True):
             name = st.text_input("Username")
             pw = st.text_input("Temporary password", type="password")

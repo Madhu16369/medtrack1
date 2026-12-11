@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Boolean
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Boolean, Date, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, relationship
 
 def now():
@@ -62,3 +62,32 @@ class AuditLog(Base):
     user_id = Column(ForeignKey("users.id"))
     action = Column(String, nullable=False)
     timestamp = Column(DateTime, default=now, index=True)
+
+class Medicine(Base):
+    __tablename__ = "medicines"
+    id = Column(Integer, primary_key=True)
+    identity = Column(String, unique=True, nullable=False)  # blocks duplicates
+    generic_name = Column(String, nullable=False, index=True)
+    brand_name = Column(String, nullable=False)
+    strength = Column(String, nullable=False)
+    dosage_form = Column(String, nullable=False)
+    manufacturer = Column(String, nullable=False)
+    atc_category = Column(String)
+    criticality = Column(String, nullable=False)
+    storage = Column(String, nullable=False)
+
+class Batch(Base):
+    __tablename__ = "batches"
+    __table_args__ = (UniqueConstraint("medicine_id", "batch_no"),)
+    id = Column(Integer, primary_key=True)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False, index=True)
+    batch_no = Column(String, nullable=False)
+    expiry_date = Column(Date, nullable=False, index=True)
+
+class Barcode(Base):
+    __tablename__ = "barcodes"
+    id = Column(Integer, primary_key=True)
+    code = Column(String, unique=True, nullable=False)
+    kind = Column(String, nullable=False)          # EAN13 or CODE128
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
+    batch_id = Column(ForeignKey("batches.id"))    # empty = product barcode

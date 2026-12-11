@@ -2,17 +2,21 @@ from database.models import AuditLog, Permission, Role, User
 
 ROLE_PERMISSIONS = {
     "Administrator": ["manage_users", "view_audit"],
-    "Pharmacy Manager": ["request_approval", "decide_approval", "view_audit"],
-    "Pharmacist": ["request_approval"],
+    "Pharmacy Manager": ["request_approval", "decide_approval", "view_audit", "manage_medicines"],
+    "Pharmacist": ["request_approval", "manage_medicines"],
 }
 
 def seed_roles(s):
     perms = {p.code: p for p in s.query(Permission)}
     for name, codes in ROLE_PERMISSIONS.items():
-        if not s.query(Role).filter_by(name=name).first():
-            for c in codes:
-                perms.setdefault(c, Permission(code=c))
-            s.add(Role(name=name, permissions=[perms[c] for c in codes]))
+        role = s.query(Role).filter_by(name=name).first()
+        if not role:
+            role = Role(name=name)
+            s.add(role)
+        for c in codes:   # also adds new permissions to an existing database
+            perms.setdefault(c, Permission(code=c))
+            if perms[c] not in role.permissions:
+                role.permissions.append(perms[c])
     s.commit()
 
 def can(user, code, department_id=None):

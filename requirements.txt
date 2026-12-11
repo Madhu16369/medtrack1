@@ -2,3 +2,6 @@ streamlit
 SQLAlchemy>=2.0
 bcrypt
 pytest
+python-barcode
+pillow
+zxing-cpp

@@ -1,4 +1,4 @@
-# MedTrack - Module 1: Access and Approval Control
+# MedTrack - Modules 1 and 2
 
 ## Run (Windows, VS Code terminal)
     python -m venv .venv
