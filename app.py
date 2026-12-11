@@ -5,6 +5,7 @@ from authentication import approvals, login
 from authentication.permissions import ROLE_PERMISSIONS, can
 from medicine_master import page as medicine_page
 from inventory import page as stock_page
+from inventory import fefo_page
 
 st.set_page_config(page_title="MedTrack", layout="wide")
 
@@ -56,6 +57,7 @@ with factory()() as s:
         pages.insert(0, "Stock Operations")
     if can(user, "manage_stock") or can(user, "view_audit"):
         pages.append("Event Ledger")
+        pages.insert(0, "Expiry & FEFO")
     st.sidebar.write(f"**{user.username}** · {user.role.name}")
     page = st.sidebar.radio("Page", pages)
     if st.sidebar.button("Log out"):
@@ -71,6 +73,9 @@ with factory()() as s:
 
     elif page == "Stock Operations":
         stock_page.operations(s, user, run)
+
+    elif page == "Expiry & FEFO":
+        fefo_page.render(s, user, run)
 
     elif page == "Event Ledger":
         stock_page.ledger(s, user)

@@ -129,3 +129,16 @@ for action in ("UPDATE", "DELETE"):
     event.listen(StockEvent.__table__, "after_create", DDL(
         f"CREATE TRIGGER no_{action.lower()}_events BEFORE {action} ON stock_events "
         "BEGIN SELECT RAISE(ABORT, 'ledger is append-only'); END"))
+
+class FefoOverride(Base):   # every deliberate break of FEFO order
+    __tablename__ = "fefo_overrides"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now, index=True)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
+    recommended_batch_id = Column(ForeignKey("batches.id"), nullable=False)
+    chosen_batch_id = Column(ForeignKey("batches.id"), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    reason = Column(String, nullable=False)
+    document_ref = Column(String, nullable=False)
