@@ -2,8 +2,8 @@ from database.models import AuditLog, Permission, Role, User
 
 ROLE_PERMISSIONS = {
     "Administrator": ["manage_users", "view_audit"],
-    "Pharmacy Manager": ["request_approval", "decide_approval", "view_audit", "manage_medicines"],
-    "Pharmacist": ["request_approval", "manage_medicines"],
+    "Pharmacy Manager": ["request_approval", "decide_approval", "view_audit", "manage_medicines", "manage_stock"],
+    "Pharmacist": ["request_approval", "manage_medicines", "manage_stock"],
 }
 
 def seed_roles(s):

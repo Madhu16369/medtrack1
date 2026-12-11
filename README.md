@@ -1,4 +1,4 @@
-# MedTrack - Modules 1 and 2
+# MedTrack - Modules 1 to 3
 
 ## Run (Windows, VS Code terminal)
     python -m venv .venv

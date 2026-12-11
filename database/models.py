@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Boolean, Date, UniqueConstraint
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Boolean, Date, UniqueConstraint, CheckConstraint, DDL, event
 from sqlalchemy.orm import DeclarativeBase, relationship
 
 def now():
@@ -91,3 +91,41 @@ class Barcode(Base):
     kind = Column(String, nullable=False)          # EAN13 or CODE128
     medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
     batch_id = Column(ForeignKey("batches.id"))    # empty = product barcode
+
+class StockBalance(Base):   # projection of the ledger
+    __tablename__ = "stock_balances"
+    __table_args__ = (CheckConstraint("quantity >= 0 AND quarantined >= 0"),)
+    batch_id = Column(ForeignKey("batches.id"), primary_key=True)
+    department_id = Column(ForeignKey("departments.id"), primary_key=True)
+    quantity = Column(Integer, nullable=False, default=0)
+    quarantined = Column(Integer, nullable=False, default=0)
+
+class StockEvent(Base):     # append-only ledger
+    __tablename__ = "stock_events"
+    id = Column(Integer, primary_key=True)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
+    batch_id = Column(ForeignKey("batches.id"), nullable=False, index=True)
+    event_type = Column(String, nullable=False)
+    quantity_change = Column(Integer, nullable=False)
+    quarantine_change = Column(Integer, nullable=False, default=0)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    source_id = Column(ForeignKey("departments.id"))
+    destination_id = Column(ForeignKey("departments.id"))
+    timestamp = Column(DateTime, default=now, index=True)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    approval_id = Column(ForeignKey("approval_requests.id"))
+    document_ref = Column(String, nullable=False)
+    linked_event_id = Column(ForeignKey("stock_events.id"))  # transfer-in -> transfer-out
+
+class ApprovalItem(Base):   # exact stock that an approval covers
+    __tablename__ = "approval_items"
+    approval_id = Column(ForeignKey("approval_requests.id"), primary_key=True)
+    batch_id = Column(ForeignKey("batches.id"), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    destination_id = Column(ForeignKey("departments.id"))
+    from_quarantine = Column(Boolean, nullable=False, default=False)
+
+for action in ("UPDATE", "DELETE"):
+    event.listen(StockEvent.__table__, "after_create", DDL(
+        f"CREATE TRIGGER no_{action.lower()}_events BEFORE {action} ON stock_events "
+        "BEGIN SELECT RAISE(ABORT, 'ledger is append-only'); END"))

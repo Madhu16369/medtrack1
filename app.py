@@ -4,6 +4,7 @@ from database.models import AuditLog, Department, User
 from authentication import approvals, login
 from authentication.permissions import ROLE_PERMISSIONS, can
 from medicine_master import page as medicine_page
+from inventory import page as stock_page
 
 st.set_page_config(page_title="MedTrack", layout="wide")
 
@@ -51,6 +52,10 @@ with factory()() as s:
         pages.append("Audit Log")
     if can(user, "manage_medicines"):
         pages.insert(0, "Medicines & Barcodes")
+    if can(user, "manage_stock"):
+        pages.insert(0, "Stock Operations")
+    if can(user, "manage_stock") or can(user, "view_audit"):
+        pages.append("Event Ledger")
     st.sidebar.write(f"**{user.username}** · {user.role.name}")
     page = st.sidebar.radio("Page", pages)
     if st.sidebar.button("Log out"):
@@ -63,6 +68,12 @@ with factory()() as s:
 
     if page == "Medicines & Barcodes":
         medicine_page.render(s, user, run)
+
+    elif page == "Stock Operations":
+        stock_page.operations(s, user, run)
+
+    elif page == "Event Ledger":
+        stock_page.ledger(s, user)
 
     elif page == "Users":
         with st.form("new_user", clear_on_submit=True):
