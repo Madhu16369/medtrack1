@@ -8,4 +8,6 @@ zxing-cpp
 pandas
 numpy
 openpyxl
+scikit-learn
+joblib
 lightgbm

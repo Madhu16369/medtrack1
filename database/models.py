@@ -173,3 +173,15 @@ class ForecastRun(Base):
     model_version = Column(String, nullable=False)
     metrics = Column(String, nullable=False)    # JSON backtest table
     forecast = Column(String, nullable=False)   # JSON lower/median/upper
+
+from sqlalchemy import LargeBinary
+
+class WastageModelRun(Base):
+    __tablename__ = "wastage_model_runs"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    data_source = Column(String, nullable=False)    # e.g. "SIMULATED seed=7"
+    model_version = Column(String, nullable=False)
+    metrics = Column(String, nullable=False)        # JSON
+    blob = Column(LargeBinary, nullable=False)      # fitted models (joblib)
