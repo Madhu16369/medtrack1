@@ -185,3 +185,31 @@ class WastageModelRun(Base):
     model_version = Column(String, nullable=False)
     metrics = Column(String, nullable=False)        # JSON
     blob = Column(LargeBinary, nullable=False)      # fitted models (joblib)
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+    id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True, nullable=False)
+    lead_time_days = Column(Integer, nullable=False)
+
+class PurchaseOrder(Base):
+    __tablename__ = "purchase_orders"
+    id = Column(Integer, primary_key=True)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False, index=True)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    supplier_id = Column(ForeignKey("suppliers.id"), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    expected_date = Column(Date, nullable=False)
+    status = Column(String, default="open", nullable=False)   # open / received / cancelled
+    created_by = Column(ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=now)
+
+class ReplenishmentRun(Base):
+    __tablename__ = "replenishment_runs"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    inputs = Column(String, nullable=False)    # JSON: assumptions and parameters
+    results = Column(String, nullable=False)   # JSON: policy comparison
