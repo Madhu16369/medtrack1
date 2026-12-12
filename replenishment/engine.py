@@ -18,7 +18,7 @@ def simulate(batches, d, lead, Q, shelf):
     bl = sorted(list(batches) + ([(Q, lead, lead + shelf)] if Q > 0 else []), key=lambda b: b[2])
     n, H = d.shape
     inv = np.zeros((n, len(bl)))
-    expired, short_e, short_r, held = (np.zeros(n) for _ in range(4))
+    expired, short_e, short_r, held, sdays = (np.zeros(n) for _ in range(5))
     for t in range(H):
         for j, (q, a, e) in enumerate(bl):
             if a == t:
@@ -30,10 +30,11 @@ def simulate(batches, d, lead, Q, shelf):
             take = np.minimum(inv[:, j], r); inv[:, j] -= take; r -= take
         (short_e if t < lead else short_r).__iadd__(r)
         held += inv.sum(axis=1)
+        sdays += r > 1e-9
     short = short_e + short_r
     return dict(expired=expired.mean(), short_e=short_e.mean(), short_r=short_r.mean(),
                 held=held.mean(), left=inv.sum(axis=1).mean(), shortage=short.mean(),
-                no_short=float((short < 1e-9).mean()))
+                no_short=float((short < 1e-9).mean()), short_days=sdays.mean())
 
 def costs(r, Q, crit, p):
     u = p["unit_cost"]

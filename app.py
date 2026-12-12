@@ -10,6 +10,7 @@ from forecasting import page as forecast_page
 from wastage import page as wastage_page
 from replenishment import page as replenish_page
 from redistribution import page as redistribution_page
+from goods_receipt import page as receipt_page
 
 st.set_page_config(page_title="MedTrack", layout="wide")
 
@@ -67,6 +68,7 @@ with factory()() as s:
         pages.insert(0, "Wastage Risk")
         pages.insert(0, "Replenishment")
         pages.insert(0, "Redistribution")
+        pages.insert(0, "Goods Receipt")
     st.sidebar.write(f"**{user.username}** · {user.role.name}")
     page = st.sidebar.radio("Page", pages)
     if st.sidebar.button("Log out"):
@@ -82,6 +84,9 @@ with factory()() as s:
 
     elif page == "Stock Operations":
         stock_page.operations(s, user, run)
+
+    elif page == "Goods Receipt":
+        receipt_page.render(s, user, run)
 
     elif page == "Redistribution":
         if "flash_red" in st.session_state:

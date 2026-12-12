@@ -221,3 +221,37 @@ class RedistributionRun(Base):
     user_id = Column(ForeignKey("users.id"), nullable=False)
     inputs = Column(String, nullable=False)    # JSON: parameters and assumptions
     results = Column(String, nullable=False)   # JSON: strategy comparison and plan
+
+class GoodsReceipt(Base):   # one inspected delivery; stock changes only through the ledger
+    __tablename__ = "goods_receipts"
+    id = Column(Integer, primary_key=True)
+    po_id = Column(ForeignKey("purchase_orders.id"), nullable=False, index=True)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)       # as written on the delivery note
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    supplier_id = Column(ForeignKey("suppliers.id"), nullable=False)
+    batch_no = Column(String, nullable=False)
+    manufacturer = Column(String, nullable=False)
+    delivered_qty = Column(Integer, nullable=False)
+    mfg_date = Column(Date)
+    expiry_date = Column(Date, nullable=False)
+    packaging_ok = Column(Boolean, nullable=False)
+    storage_ok = Column(Boolean, nullable=False)
+    cold_required = Column(Boolean, nullable=False, default=False)
+    cold_ok = Column(Boolean, nullable=False, default=False)
+    contract_flexible = Column(Boolean, nullable=False, default=False)
+    short_waiver = Column(Boolean, nullable=False, default=False)
+    min_days = Column(Integer, nullable=False)
+    notes = Column(String)
+    status = Column(String, nullable=False, default="pending")             # pending / decided
+    recommended = Column(String)
+    recommended_qty = Column(Integer)
+    decision = Column(String)
+    accepted_qty = Column(Integer, default=0)
+    quarantined_qty = Column(Integer, default=0)
+    rejected_qty = Column(Integer, default=0)
+    deviation_reason = Column(String)
+    evidence = Column(String)                                              # JSON: checks, economics
+    created_by = Column(ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=now)
+    decided_by = Column(ForeignKey("users.id"))
+    decided_at = Column(DateTime)
