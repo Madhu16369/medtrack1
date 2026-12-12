@@ -5,3 +5,7 @@ pytest
 python-barcode
 pillow
 zxing-cpp
+pandas
+numpy
+openpyxl
+lightgbm

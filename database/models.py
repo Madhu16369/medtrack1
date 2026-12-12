@@ -142,3 +142,34 @@ class FefoOverride(Base):   # every deliberate break of FEFO order
     quantity = Column(Integer, nullable=False)
     reason = Column(String, nullable=False)
     document_ref = Column(String, nullable=False)
+
+from sqlalchemy import Float
+
+class DemandRecord(Base):   # one row per day; requested stays empty when unknown
+    __tablename__ = "demand_records"
+    __table_args__ = (UniqueConstraint("medicine_id", "department_id", "day", "data_source"),)
+    id = Column(Integer, primary_key=True)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False, index=True)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    day = Column(Date, nullable=False)
+    requested = Column(Float)
+    issued = Column(Float, nullable=False)
+    stock_level = Column(Float)
+    stockout = Column(Boolean, nullable=False, default=False)
+    data_source = Column(String, nullable=False)
+    is_simulated = Column(Boolean, nullable=False, default=False)
+    simulation_seed = Column(Integer)
+
+class ForecastRun(Base):
+    __tablename__ = "forecast_runs"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    medicine_id = Column(ForeignKey("medicines.id"), nullable=False)
+    department_id = Column(ForeignKey("departments.id"), nullable=False)
+    freq = Column(String, nullable=False)
+    horizon = Column(Integer, nullable=False)
+    data_source = Column(String, nullable=False)
+    model_version = Column(String, nullable=False)
+    metrics = Column(String, nullable=False)    # JSON backtest table
+    forecast = Column(String, nullable=False)   # JSON lower/median/upper
