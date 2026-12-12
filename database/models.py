@@ -255,3 +255,14 @@ class GoodsReceipt(Base):   # one inspected delivery; stock changes only through
     created_at = Column(DateTime, default=now)
     decided_by = Column(ForeignKey("users.id"))
     decided_at = Column(DateTime)
+
+class SupplierOutcome(Base):   # manually entered history: counts of good and bad outcomes for one measure
+    __tablename__ = "supplier_outcomes"
+    id = Column(Integer, primary_key=True)
+    supplier_id = Column(ForeignKey("suppliers.id"), nullable=False, index=True)
+    measure = Column(String, nullable=False)
+    successes = Column(Integer, nullable=False)
+    failures = Column(Integer, nullable=False)
+    note = Column(String)
+    recorded_by = Column(ForeignKey("users.id"), nullable=False)
+    recorded_at = Column(DateTime, default=now)

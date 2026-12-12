@@ -6,6 +6,7 @@ from inventory import stock_service as stock
 from medicine_master import medicine_service as ms
 from goods_receipt import engine as G
 from replenishment.service import demand_path
+from supplier_reliability import service as sr
 
 ACCEPT, PARTIAL, QUARANTINE, REJECT = "Accept", "Partially accept", "Quarantine for quality review", "Reject or return"
 MIN_DAYS = 120
@@ -35,9 +36,6 @@ def assess(s, r):
     days_left, remaining = (r.expiry_date - today).days, _remaining(s, po)
     qfull = max(0, min(r.delivered_qty, remaining))
     old = s.query(Batch).filter_by(medicine_id=r.medicine_id, batch_no=r.batch_no.strip()).first()
-    hist = {k: s.query(GoodsReceipt).filter(GoodsReceipt.supplier_id == r.supplier_id, GoodsReceipt.status == "decided",
-            GoodsReceipt.decision.in_(v)).count() for k, v in
-            {"accepted": [ACCEPT, PARTIAL], "quarantined": [QUARANTINE], "rejected": [REJECT]}.items()}
     C = []   # (check, result, detail, kind)  kind: hard / quality / info
     add = lambda n, ok, d, k="hard": C.append({"Check": n, "Result": "Pass" if ok else "FAIL", "Detail": d, "kind": k})
     add("Purchase order", po.status == "open" and remaining > 0, f"PO #{po.id} is {po.status}, {remaining} units still to receive")
@@ -55,7 +53,7 @@ def assess(s, r):
     add("Quality and storage conditions", r.storage_ok, "Within range" if r.storage_ok else "Storage record out of range", "quality")
     add("Cold-chain evidence", (not r.cold_required) or r.cold_ok, "Not required" if not r.cold_required else "Evidence provided" if r.cold_ok else "Required but missing", "quality")
     C.append({"Check": "Supplier reliability", "Result": "Info", "kind": "info",
-              "Detail": f"Previous deliveries: {hist['accepted']} accepted, {hist['quarantined']} quarantined, {hist['rejected']} rejected (Bayesian analysis arrives in Module 10)"})
+              "Detail": "Information only, never an automatic decision. " + sr.summary_line(s, r.supplier_id)})
     hard = [c["Check"] for c in C if c["kind"] == "hard" and c["Result"] == "FAIL"]
     qual = [c["Check"] for c in C if c["kind"] == "quality" and c["Result"] == "FAIL"]
     out = dict(checks=[{k: v for k, v in c.items() if k != "kind"} for c in C], hard=hard, quality=qual, qfull=qfull,
