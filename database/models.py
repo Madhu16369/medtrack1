@@ -213,3 +213,11 @@ class ReplenishmentRun(Base):
     department_id = Column(ForeignKey("departments.id"), nullable=False)
     inputs = Column(String, nullable=False)    # JSON: assumptions and parameters
     results = Column(String, nullable=False)   # JSON: policy comparison
+
+class RedistributionRun(Base):
+    __tablename__ = "redistribution_runs"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    inputs = Column(String, nullable=False)    # JSON: parameters and assumptions
+    results = Column(String, nullable=False)   # JSON: strategy comparison and plan
