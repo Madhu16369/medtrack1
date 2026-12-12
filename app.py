@@ -13,6 +13,7 @@ from redistribution import page as redistribution_page
 from goods_receipt import page as receipt_page
 from supplier_reliability import page as supplier_page
 from wastewhy import page as wastewhy_page
+from twin import page as twin_page
 
 st.set_page_config(page_title="MedTrack", layout="wide")
 
@@ -73,6 +74,7 @@ with factory()() as s:
         pages.insert(0, "Goods Receipt")
         pages.insert(0, "Supplier Reliability")
         pages.insert(0, "WasteWhy")
+        pages.insert(0, "Digital Twin")
     st.sidebar.write(f"**{user.username}** · {user.role.name}")
     page = st.sidebar.radio("Page", pages)
     if st.sidebar.button("Log out"):
@@ -102,6 +104,9 @@ with factory()() as s:
 
     elif page == "Replenishment":
         replenish_page.render(s, user, run)
+
+    elif page == "Digital Twin":
+        twin_page.render(s, user, run)
 
     elif page == "WasteWhy":
         wastewhy_page.render(s, user, run)

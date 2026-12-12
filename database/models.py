@@ -277,3 +277,13 @@ class WasteWhyRun(Base):    # stored analysis with its assumptions
     data_source = Column(String, nullable=False)    # LEDGER or PLANTED seed=n
     result = Column(String, nullable=False)         # JSON
     assumptions = Column(String, nullable=False)    # JSON
+
+class TwinExperiment(Base):   # simulated experiments only; never mixed with real observations
+    __tablename__ = "twin_experiments"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    kind = Column(String, nullable=False)
+    data_source = Column(String, nullable=False)
+    config = Column(String, nullable=False)
+    results = Column(String, nullable=False)

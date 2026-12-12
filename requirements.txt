@@ -13,3 +13,4 @@ joblib
 lightgbm
 ortools
 scipy
+simpy
