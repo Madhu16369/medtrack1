@@ -266,3 +266,14 @@ class SupplierOutcome(Base):   # manually entered history: counts of good and ba
     note = Column(String)
     recorded_by = Column(ForeignKey("users.id"), nullable=False)
     recorded_at = Column(DateTime, default=now)
+
+class WasteWhyRun(Base):    # stored analysis with its assumptions
+    __tablename__ = "wastewhy_runs"
+    id = Column(Integer, primary_key=True)
+    timestamp = Column(DateTime, default=now)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    batch_id = Column(ForeignKey("batches.id"))
+    department_id = Column(ForeignKey("departments.id"))
+    data_source = Column(String, nullable=False)    # LEDGER or PLANTED seed=n
+    result = Column(String, nullable=False)         # JSON
+    assumptions = Column(String, nullable=False)    # JSON
